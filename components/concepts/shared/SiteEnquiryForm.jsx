@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
+
+import { autoresponderOn, sendEnquiry } from "@/lib/web3forms";
 
 // The enquiry form for the real site. One form, used by every page and by /request-samples.
 //
@@ -10,8 +13,13 @@ import { useState } from "react";
 // asks for a short form. That form stays where it is for the frozen concept pages — do not point the real
 // pages back at it.
 //
-// It posts to /api/enquiry. It must never be a mailto: — that puts the destination address back in the
-// page source, which the client asked us not to do.
+// DELIVERY: Web3Forms, via lib/web3forms.js — the enquiry to the client, a confirmation to the visitor.
+// Read that file before changing anything here. It must never be a mailto: — that puts the destination
+// address back in the page source, which the client asked us not to do. Web3Forms keeps the address in
+// their dashboard, so only the (deliberately public) access key is in the bundle.
+//
+// The email field must stay named `email`: that is the field Web3Forms' autoresponder reads to find the
+// visitor. The interest row is sent under its own label so the notification reads as a sentence.
 //
 // THE LOOK IS V1'S, and only V1's. The form is a stack of hairline rows: a mono micro-label in a fixed
 // left column, the answer in large type on the right, a rule under each one that goes brass while the row
@@ -41,31 +49,46 @@ function Row({ k, hint, children }) {
   );
 }
 
-export default function SiteEnquiryForm({ interests = [], interestLabel = "Materials", requestPlaceholder = "The application, the performance you need, and whether you would like samples or a quotation." }) {
+export default function SiteEnquiryForm({ interests = [], interestLabel = "Materials", subjectLabel = "Website enquiry", requestPlaceholder = "The application, the performance you need, and whether you would like samples or a quotation." }) {
+  const pathname = usePathname();
   const [picked, setPicked] = useState([]);
   const [state, setState] = useState("idle");   // idle | sending | sent | error
   const [error, setError] = useState("");
+  const [sent, setSent] = useState({ email: "", attached: true });
 
   const toggle = (name) => setPicked((s) => (s.includes(name) ? s.filter((x) => x !== name) : [...s, name]));
 
   const onSubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const company = String(f.get("company") || "").trim();
+    const email = String(f.get("email") || "").trim();
+    const spec = f.get("spec");
+    const file = spec instanceof File && spec.size > 0 ? spec : null;
+
     setState("sending"); setError("");
     try {
-      const res = await fetch("/api/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: f.get("name"), company: f.get("company"), email: f.get("email"),
-          request: f.get("request"), quantity: f.get("quantity"), films: picked,
-        }),
+      const out = await sendEnquiry({
+        file,
+        fields: {
+          // Reserved Web3Forms names.
+          subject: company ? `${subjectLabel} — ${company}` : subjectLabel,
+          from_name: "Shinho Global website",
+          replyto: email,
+          // The enquiry. `email` keeps its name so the autoresponder can find the visitor.
+          name: f.get("name"),
+          company,
+          email,
+          request: f.get("request"),
+          quantity: f.get("quantity"),
+          [interestLabel]: picked,
+          page: pathname,
+        },
       });
-      const out = await res.json();
-      if (!res.ok || !out.ok) { setError(out.error || "Something went wrong. Please try again."); setState("error"); return; }
+      setSent({ email, attached: out.attached || !file });
       setState("sent");
-    } catch {
-      setError("Could not send just now. Please try again."); setState("error");
+    } catch (err) {
+      setError(err?.message || "Could not send just now. Please try again."); setState("error");
     }
   };
 
@@ -76,6 +99,19 @@ export default function SiteEnquiryForm({ interests = [], interestLabel = "Mater
         <p className="max-w-[22ch] text-[clamp(30px,3.6vw,56px)] leading-[1.02] font-medium [font-stretch:115%] tracking-[-.03em] text-bone">
           Thank you. A specialist will come back to you.
         </p>
+        {/* Only promised when the Web3Forms autoresponder is switched on for this form. */}
+        {autoresponderOn && sent.email && (
+          <p className="max-w-[40ch] text-[14px] leading-[1.6] text-ash">
+            A confirmation is on its way to <span className="text-mist">{sent.email}</span>. If it does not
+            arrive, please check your junk folder.
+          </p>
+        )}
+        {!sent.attached && (
+          <p className="max-w-[40ch] text-[14px] leading-[1.6] text-ash">
+            Your enquiry was sent, but the specification file could not be attached — we will ask for it in
+            our reply.
+          </p>
+        )}
       </div>
     );
   }

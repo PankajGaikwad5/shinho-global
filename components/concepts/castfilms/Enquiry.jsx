@@ -67,6 +67,7 @@ export default function Enquiry() {
                   same fields and drifted from it the moment either changed. */}
               <SiteEnquiryForm
                 interests={[...GROUPS.map((g) => g.name), AUTOMOTIVE.name]}
+                subjectLabel="Cast film enquiry"
                 interestLabel="Films of interest"
                 requestPlaceholder="The application, and whether you would like samples or a quotation."
               />

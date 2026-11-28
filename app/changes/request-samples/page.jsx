@@ -72,6 +72,7 @@ export default function RequestSamples() {
               <Reveal delay={0.15} className="border border-bone/12 bg-ink p-[clamp(24px,3.5vw,48px)]">
                 <SiteEnquiryForm
                   interests={FAMILIES.map((f) => f.name)}
+                  subjectLabel="Sample request"
                   requestPlaceholder="The application, the finishes you are interested in, and the samples you would like to see."
                 />
               </Reveal>
