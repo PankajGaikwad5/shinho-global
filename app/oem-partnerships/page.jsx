@@ -5,6 +5,7 @@ import About from "@/components/concepts/v1/About";
 import Curve from "@/components/concepts/oem/Curve";
 import EnquirySection from "@/components/concepts/shared/EnquirySection";
 import SiteEnquiryForm from "@/components/concepts/shared/SiteEnquiryForm";
+import { RANGE_LINKS } from "@/lib/products";
 import { IMG } from "@/lib/media";
 
 export const metadata = {
@@ -25,8 +26,10 @@ export default function OemPartnerships() {
   return (
     <ConceptShell switcher={false} letterbox={false}>
       <SiteNav current="/oem-partnerships" />
+      {/* The offer, without V1's four steps: point 5 gives one four-stage process for this page, and the
+          curve below is it. Two different four-step sequences on one page is one too many. */}
       <div className="pt-[clamp(90px,10vw,140px)]">
-        <Oem />
+        <Oem steps={[]} />
       </div>
       <Curve />
       <About
@@ -39,7 +42,7 @@ export default function OemPartnerships() {
         caption="Partner facility, Republic of Korea"
         strip={null}
       />
-      <EnquirySection logo="light" form={<SiteEnquiryForm />} />
+      <EnquirySection links={RANGE_LINKS} logo="light" form={<SiteEnquiryForm />} />
     </ConceptShell>
   );
 }

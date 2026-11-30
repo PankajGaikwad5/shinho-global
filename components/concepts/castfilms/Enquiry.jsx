@@ -13,7 +13,9 @@ const NEXT = [
 // Closing enquiry for the cast-film page. Both hero buttons land here: "Request samples" at the top of the
 // section (#samples), "Discuss your product" at the form (#enquiry). The shared form is reused with
 // cast-film enquiry types and film groups, so the enquiry arrives with the product context already set.
-export default function Enquiry() {
+// `category` is the product category a sample button carries into the enquiry (29 Nov mail). The
+// /changes page passes it; the frozen /cast-films page passes nothing and is unchanged.
+export default function Enquiry({ category = null }) {
   return (
     <section id="samples" className="relative overflow-hidden bg-ink text-bone">
       <div className="mx-auto max-w-[1360px] px-[clamp(20px,4vw,56px)] pt-[clamp(110px,14vw,200px)] pb-24">
@@ -67,6 +69,7 @@ export default function Enquiry() {
                   same fields and drifted from it the moment either changed. */}
               <SiteEnquiryForm
                 interests={[...GROUPS.map((g) => g.name), AUTOMOTIVE.name]}
+                category={category}
                 subjectLabel="Cast film enquiry"
                 interestLabel="Films of interest"
                 requestPlaceholder="The application, and whether you would like samples or a quotation."

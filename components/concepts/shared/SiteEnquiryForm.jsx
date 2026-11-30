@@ -49,7 +49,17 @@ function Row({ k, hint, children }) {
   );
 }
 
-export default function SiteEnquiryForm({ interests = [], interestLabel = "Materials", subjectLabel = "Website enquiry", requestPlaceholder = "The application, the performance you need, and whether you would like samples or a quotation." }) {
+export default function SiteEnquiryForm({
+  interests = [],
+  interestLabel = "Materials",
+  subjectLabel = "Website enquiry",
+  requestPlaceholder = "The application, the performance you need, and whether you would like samples or a quotation.",
+  // 29 Nov mail: "Each sample button should carry the relevant product category into the enquiry form."
+  // A product page passes its own category; /request-samples takes it from ?category= so a sample
+  // button anywhere on the site lands on a form that already knows what it is about. It is shown to the
+  // visitor (never a hidden field they cannot see) and sent with the enquiry.
+  category = null,
+}) {
   const pathname = usePathname();
   const [picked, setPicked] = useState([]);
   const [state, setState] = useState("idle");   // idle | sending | sent | error
@@ -72,7 +82,7 @@ export default function SiteEnquiryForm({ interests = [], interestLabel = "Mater
         file,
         fields: {
           // Reserved Web3Forms names.
-          subject: company ? `${subjectLabel} — ${company}` : subjectLabel,
+          subject: [category || subjectLabel, company].filter(Boolean).join(" — "),
           from_name: "Shinho Global website",
           replyto: email,
           // The enquiry. `email` keeps its name so the autoresponder can find the visitor.
@@ -81,6 +91,9 @@ export default function SiteEnquiryForm({ interests = [], interestLabel = "Mater
           email,
           request: f.get("request"),
           quantity: f.get("quantity"),
+          // The category first, so the notification reads as "Furniture Films — the following codes".
+          ...(category ? { "Product category": category } : null),
+          codes: f.get("codes"),
           [interestLabel]: picked,
           page: pathname,
         },
@@ -120,6 +133,14 @@ export default function SiteEnquiryForm({ interests = [], interestLabel = "Mater
     // Every row draws its own top rule. The first one is dropped: inside the panel it doubles the
     // panel border and the two together read as a cut.
     <form onSubmit={onSubmit} className="flex flex-col [&>:first-child]:border-t-0">
+      {/* What the sample button carried in. A row like every other, so the visitor can see what the
+          enquiry is about before they send it — and so it is never a hidden field. */}
+      {category && (
+        <div className={ROW}>
+          <span className={KEY}>Product</span>
+          <span className="text-[clamp(18px,1.6vw,22px)] font-medium [font-stretch:112%] text-brass">{category}</span>
+        </div>
+      )}
       <Row k="Name"><input required name="name" autoComplete="name" className={INPUT} /></Row>
       <Row k="Company"><input required name="company" autoComplete="organization" className={INPUT} /></Row>
       <Row k="Email"><input required type="email" name="email" autoComplete="email" className={INPUT} /></Row>
@@ -146,6 +167,12 @@ export default function SiteEnquiryForm({ interests = [], interestLabel = "Mater
 
       <Row k="Request">
         <textarea required name="request" rows={3} placeholder={requestPlaceholder} className={`${INPUT} resize-none leading-[1.45]`} />
+      </Row>
+      {/* 29 Nov mail: "with space for customers to enter design codes." The catalogue page already tells
+          people to send the codes they like; until now there was nowhere to put them and they had to go
+          in the request box. A textarea, not an input: a shortlist is usually several codes. */}
+      <Row k="Design codes" hint="optional">
+        <textarea name="codes" rows={2} placeholder="The codes you would like, from the catalogue or the samples" className={`${INPUT} resize-none leading-[1.45]`} />
       </Row>
       <Row k="Quantity" hint="optional">
         <input name="quantity" placeholder="If you already know it" className={INPUT} />

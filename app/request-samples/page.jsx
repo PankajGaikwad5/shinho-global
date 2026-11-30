@@ -5,6 +5,7 @@ import Video from "@/components/concepts/shared/Video";
 import Logo from "@/components/concepts/shared/Logo";
 import { Lines, Reveal } from "@/components/concepts/shared/Reveal";
 import { FAMILIES } from "@/lib/brief";
+import { categoryFrom } from "@/lib/products";
 import { VIDEO } from "@/lib/media";
 
 export const metadata = {
@@ -30,10 +31,21 @@ const NEXT = [
   ["03", "Route to manufacture", "Trial runs, then production at our partner facilities — under your brand."],
 ];
 
-export default function RequestSamples() {
+// ?category= comes from a sample button elsewhere on the site (29 Nov mail). It is validated against the
+// known categories in lib/products.js — the value is shown on the form and sent in the enquiry, so it is
+// never free text from a crafted link. Reading searchParams makes this route dynamic, which is right: the
+// page now differs per visitor.
+// Cache Components is on in next.config.mjs, so reading searchParams has to be declared: this route
+// renders per request instead of being prerendered. A Suspense boundary round the form was the other
+// option and is worse here — the fallback would be a second copy of the form, mounted and then replaced
+// the moment the category resolved, which can eat the first thing the visitor types.
+export const instant = false;
+
+export default async function RequestSamples({ searchParams }) {
+  const category = categoryFrom((await searchParams)?.category);
   return (
     <ConceptShell switcher={false} letterbox={false}>
-      <SiteNav base="/changes" current="/changes/request-samples" />
+      <SiteNav current="/request-samples" />
 
       <main id="samples" className="relative min-h-screen overflow-hidden text-bone">
         <div className="absolute inset-0"><Video media={VIDEO.marble} /></div>
@@ -72,6 +84,7 @@ export default function RequestSamples() {
               <Reveal delay={0.15} className="border border-bone/12 bg-ink p-[clamp(24px,3.5vw,48px)]">
                 <SiteEnquiryForm
                   interests={FAMILIES.map((f) => f.name)}
+                  category={category}
                   subjectLabel="Sample request"
                   requestPlaceholder="The application, the finishes you are interested in, and the samples you would like to see."
                 />

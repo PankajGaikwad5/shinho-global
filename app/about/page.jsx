@@ -1,6 +1,7 @@
 import ConceptShell from "@/components/concepts/shared/ConceptShell";
 import SiteNav from "@/components/concepts/shared/SiteNav";
 import AboutPage from "@/components/concepts/changes/AboutPage";
+import Founder from "@/components/concepts/changes/Founder";
 import EnquirySection from "@/components/concepts/shared/EnquirySection";
 import SiteEnquiryForm from "@/components/concepts/shared/SiteEnquiryForm";
 import { RANGE_LINKS } from "@/lib/products";
@@ -25,8 +26,11 @@ export const metadata = {
 export default function Page() {
   return (
     <ConceptShell switcher={false}>
-      <SiteNav base="/changes" current="/changes/about" />
+      <SiteNav current="/about" />
       <AboutPage />
+      {/* 29 Nov mail: a short introduction to the founder and clear company/contact details.
+          PLACEHOLDER COPY — see lib/company.js. The section says so on screen until the flag is off. */}
+      <Founder />
       <EnquirySection links={RANGE_LINKS} logo="light" form={<SiteEnquiryForm interests={FAMILIES.map((f) => f.name)} />} />
     </ConceptShell>
   );

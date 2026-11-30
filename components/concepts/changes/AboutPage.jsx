@@ -78,8 +78,10 @@ export default function AboutPage() {
             {ABOUT.paragraphs[0]}
           </Reveal>
           <Reveal delay={0.25} className="mt-1 flex flex-wrap items-center gap-3.5">
-            <a href="#enquiry" className="inline-flex items-center gap-3 rounded-full bg-bone px-[30px] py-[15px] text-[15px] font-medium text-ink">Request samples <span aria-hidden="true">→</span></a>
-            <a href="/changes/catalogue" className="inline-flex items-center rounded-full border border-bone/30 px-[30px] py-[15px] text-[15px] font-medium text-bone">Explore the collection</a>
+            {/* This used to be #enquiry, which is an id no section on this page has — the button did nothing.
+                The form here is #contact, but a Request samples button belongs on the samples page. */}
+            <a href="/request-samples" className="inline-flex items-center gap-3 rounded-full bg-bone px-[30px] py-[15px] text-[15px] font-medium text-ink transition-colors duration-300 hover:bg-brass">Request samples <span aria-hidden="true">→</span></a>
+            <a href="/catalogue" className="inline-flex items-center rounded-full border border-bone/30 px-[30px] py-[15px] text-[15px] font-medium text-bone">Explore the collection</a>
           </Reveal>
         </div>
       </section>

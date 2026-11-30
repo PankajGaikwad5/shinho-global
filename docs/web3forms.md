@@ -1,8 +1,8 @@
 # Enquiry form delivery — Web3Forms
 
 One form serves the whole site: `components/concepts/shared/SiteEnquiryForm.jsx`, used by the homepage
-sections, `/materials/architectural-films`, `/oem-partnerships`, `/cast-films`, `/changes/*` and
-`/changes/request-samples`. Delivery lives in `lib/web3forms.js`. Nothing else sends mail.
+sections, `/materials/architectural-films`, `/oem-partnerships`, `/cast-films` and
+`/request-samples`. Delivery lives in `lib/web3forms.js`. Nothing else sends mail.
 
 ## What one submission produces
 

@@ -24,6 +24,14 @@ export default function Materials({
   // V1 shows three panels, so its 44px name fits a collapsed one. Five panels are ~200px wide and the name
   // runs straight off the edge, so a page with more panels passes a smaller one. Default is V1's string.
   nameClass = "text-[clamp(28px,2.8vw,44px)] leading-none font-medium [font-stretch:118%] tracking-[-.025em]",
+  // A collapsed panel is a fraction of an open one's width, so a long name ("Architectural Interior Films
+  // & Top Layers") runs straight off the edge at the open size and is clipped. A page with long names
+  // passes a smaller class for the closed state; the size then transitions with the panel. Default null
+  // means "use nameClass in both states", so /v1 and /cast-films keep exactly the behaviour they had.
+  nameClosedClass = null,
+  // V1 three wide panels can afford 40px of padding. Narrow panels cannot: it eats most of the width a
+  // long name has to fit into. A page with many panels passes a tighter one. Default is V1 own value.
+  padClass = "p-[clamp(22px,3vw,40px)]",
 } = {}) {
   const [cap, setCap] = useState(0);
   const [narrow, setNarrow] = useState(false);
@@ -51,9 +59,11 @@ export default function Materials({
                 {f.video ? <Video media={f.video} active={open} /> : <div className="h-full w-full bg-cover bg-center" style={{ backgroundImage: `url(${f.img})` }} />}
               </div>
               <div className="absolute inset-0" style={{ background: scrim }} />
-              <div className="absolute inset-x-0 bottom-0 flex flex-col gap-[18px] p-[clamp(22px,3vw,40px)]">
+              <div className={`absolute inset-x-0 bottom-0 flex flex-col gap-[18px] ${padClass}`}>
                 <span className="font-mono text-[11px] tracking-[.14em] text-brass">{f.n}</span>
-                <h3 className={nameClass}>{f.name}</h3>
+                {/* The two-size name (and the wrap guard that goes with it) only exist when a page
+                    passes `nameClosedClass`; without it the heading is exactly the element V1 had. */}
+                <h3 className={nameClosedClass ? `${open ? nameClass : nameClosedClass} [overflow-wrap:break-word] transition-all duration-[.9s] ease-cine` : nameClass}>{f.name}</h3>
                 <div className="flex max-w-[460px] flex-col gap-[18px] transition-opacity duration-[.6s]"
                   style={{ opacity: open ? 1 : 0, ...(compact && !open ? { maxHeight: 0, overflow: "hidden" } : null) }}>
                   <p className="text-[15px] leading-[1.6] text-[#d6d2ca]">{f.lede}</p>

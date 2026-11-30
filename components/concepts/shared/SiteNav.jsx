@@ -26,27 +26,28 @@ const groundIsLight = (x, y, skip) => {
 
 // The client's main menu (15 Nov brief, point 4). Materials carries the five sub-items.
 // A page that does not exist yet is rendered unlinked and dimmed rather than as a placeholder "#".
-// `base` prefixes every in-site link, so the /changes copy of the site links within itself.
-const menuFor = (base) => [
+// The client's main menu (15 Nov brief, point 4). Materials carries the five sub-items.
+// A page that does not exist yet is rendered unlinked and dimmed rather than as a placeholder "#".
+//
+// There is ONE site now. Until 30 Nov the brief-applied pages lived under /changes beside an older copy
+// at the top level, and every row here was written twice — once with the prefix and once without. The
+// prefix is gone (next.config.mjs redirects the old links), so these are plain routes again.
+const MENU = [
   { n: "01", label: "Materials", href: null, sub: [
-    // Point 4's five, in the client's order and wording. Only two have pages: the client has described
-    // only those two products (the deck for cast films, points 6 and 7 for architectural). The other
-    // three are named here because the client's menu names them, and stay unlinked until there is
-    // content for them — see the header of lib/products.js before building one.
-    ["Architectural Interior Films & Top Layers", `${base}/materials/architectural-films`],
-    ["Furniture Foils", null],
-    ["Cast Films for Signage, Printing & Protection", `${base}/cast-films`],
-    ["Specialist Flooring", null],
+    // Point 4's five, in the client's order and wording. Four have pages: the two the client described
+    // in full (architectural films, cast films) and the two they asked for on 29 Nov (furniture films,
+    // flooring), which carry only sentences the client has already written. Custom Finishes has none and
+    // stays unlinked — the row below renders dimmed and unclickable when its href is null.
+    ["Architectural Interior Films & Top Layers", "/materials/architectural-films"],
+    ["Furniture Foils", "/materials/furniture-films"],
+    ["Cast Films for Signage, Printing & Protection", "/cast-films"],
+    ["Specialist Flooring", "/materials/flooring"],
     ["Custom Finishes", null],
   ] },
-  { n: "02", label: "OEM Partnerships", href: `${base}/oem-partnerships` },
-  // Manufacturing & Quality and Catalogue exist only in the /changes version of the site; on the frozen
-  // site they stay unlinked rather than pointing at a route that does not exist.
-  { n: "03", label: "Manufacturing & Quality", href: base ? `${base}/manufacturing-quality` : null },
-  { n: "04", label: "Catalogue", href: base ? `${base}/catalogue` : null },
-  // About has its own page in the /changes version. On the frozen site there is no such route, so it
-  // stays the homepage anchor it has always been.
-  { n: "05", label: "About", href: base ? `${base}/about` : "/#about" },
+  { n: "02", label: "OEM Partnerships", href: "/oem-partnerships" },
+  { n: "03", label: "Manufacturing & Quality", href: "/manufacturing-quality" },
+  { n: "04", label: "Catalogue", href: "/catalogue" },
+  { n: "05", label: "About", href: "/about" },
 ];
 
 // V1's own row styles, value for value.
@@ -67,11 +68,8 @@ const LABEL = { fontSize: "min(clamp(26px,4.2vw,56px),6.2vh)", fontWeight: "500"
 const SUB_LIST = { display: "flex", flexDirection: "column", padding: "2px 0 min(16px,1.6vh) clamp(28px,6vw,86px)" };
 const SUB_LABEL = { fontSize: "min(clamp(14px,1.3vw,17px),2.1vh)", fontWeight: "400", fontStretch: "108%", lineHeight: "1.5", padding: "min(4px,.55vh) 0" };
 
-export default function SiteNav({ current, base = "" }) {
-  const MENU = menuFor(base);
-  // The sample request has its own page in the /changes site. On the frozen site there is no such route,
-  // so it stays the in-page anchor it was (which only the cast-film page actually carries).
-  const samplesHref = base ? `${base}/request-samples` : "#samples";
+export default function SiteNav({ current }) {
+  const samplesHref = "/request-samples";
   const [menu, setMenu] = useState(false);
   const [lightGround, setLightGround] = useState(false);
   const logoRef = useRef(null);
@@ -111,7 +109,7 @@ export default function SiteNav({ current, base = "" }) {
         </div>
       </nav>
 
-      <Link ref={logoRef} href={base || "/"} aria-label="SHINHO GLOBAL — home" style={{ position: "fixed", top: "24px", left: "clamp(20px,4vw,56px)", zIndex: "71", display: "block" }}>
+      <Link ref={logoRef} href="/" aria-label="SHINHO GLOBAL — home" style={{ position: "fixed", top: "24px", left: "clamp(20px,4vw,56px)", zIndex: "71", display: "block" }}>
         <Logo tone={tone} height={34} />
       </Link>
 

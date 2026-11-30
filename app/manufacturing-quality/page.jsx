@@ -17,7 +17,7 @@ export const metadata = {
 export default function ManufacturingQuality() {
   return (
     <ConceptShell switcher={false}>
-      <SiteNav base="/changes" current="/changes/manufacturing-quality" />
+      <SiteNav current="/manufacturing-quality" />
       {/* Point 8 — the heat idea lives here, and only here. It is off the homepage, as the client asked
           ("do not add a new colour-heavy sequence to the homepage"), and it runs straight into real film
           processing below. */}

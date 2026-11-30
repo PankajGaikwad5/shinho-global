@@ -3,7 +3,8 @@ import SiteNav from "@/components/concepts/shared/SiteNav";
 import Materials from "@/components/concepts/v1/Materials";
 import EnquirySection from "@/components/concepts/shared/EnquirySection";
 import SiteEnquiryForm from "@/components/concepts/shared/SiteEnquiryForm";
-import { RANGE_LINKS } from "@/lib/products";
+import { RANGE, RANGE_LINKS } from "@/lib/products";
+import { DownloadBand } from "@/components/concepts/products/Download";
 import { Lines, Reveal } from "@/components/concepts/shared/Reveal";
 import { CAST_PDF } from "@/lib/cast";
 
@@ -23,7 +24,7 @@ export const metadata = {
 export default function Catalogue() {
   return (
     <ConceptShell switcher={false}>
-      <SiteNav base="/changes" current="/changes/catalogue" />
+      <SiteNav current="/catalogue" />
 
       <section className="bg-ink px-[clamp(20px,4vw,56px)] pt-[clamp(120px,15vw,200px)] pb-[clamp(60px,7vw,100px)] text-bone">
         <div className="mx-auto max-w-[1360px]">
@@ -44,6 +45,24 @@ export default function Catalogue() {
             <a href="#contact" className="inline-flex items-center gap-3 rounded-full bg-bone px-[30px] py-[15px] text-[15px] font-medium text-ink">Request These Samples <span aria-hidden="true">→</span></a>
           </Reveal>
           <p className="mt-5 font-mono text-[11px] uppercase tracking-[.14em] text-dusk">Cast films · product overview · PDF · 15 pages — full finishes catalogue to follow</p>
+        </div>
+      </section>
+
+      {/* Every product document in one place, derived from lib/downloads.js: the client's 29 Nov mail
+          promises one per product (furniture film PDF, the ECOTURE catalogue, the CFTECH presentation,
+          the flooring brochure). A product whose file has not arrived shows the honest line, not a dead
+          button, and lights up on its own the moment the file is registered. */}
+      <section id="documents" className="bg-ink px-[clamp(20px,4vw,56px)] pb-[clamp(60px,7vw,100px)] text-bone">
+        <div className="mx-auto max-w-[1360px]">
+          <span className="font-mono text-[11px] uppercase tracking-[.14em] text-stone">Documents</span>
+          <div className="mt-8 flex flex-col">
+            {RANGE.map((r) => (
+              <div key={r.id} className="flex flex-col gap-2 border-t border-bone/15 py-7 last:border-b">
+                <span className="font-mono text-[10px] uppercase tracking-[.16em] text-ash">{r.name}</span>
+                <DownloadBand id={r.id} className="border-0 py-0" />
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
