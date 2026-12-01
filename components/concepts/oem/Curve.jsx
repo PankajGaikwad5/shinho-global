@@ -45,7 +45,7 @@ export default function Curve() {
         <div className="mb-[clamp(44px,5vw,80px)] flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div className="flex max-w-[860px] flex-col gap-5">
             <span className="font-mono text-[11px] uppercase tracking-[.14em] text-stone">From sample to scale</span>
-            <Lines lines={["Choose. Test.", "Approve. Produce."]} className="text-[clamp(26px,6vw,96px)] leading-[.92] font-medium [font-stretch:120%] tracking-[-.035em]" />
+            <Lines lines={["Choose. Test.", "Approve. Produce."]} className="m-display text-[clamp(26px,6vw,96px)] leading-[.92] font-medium [font-stretch:120%] tracking-[-.035em]" />
           </div>
           <Reveal as="p" className="max-w-[400px] text-[15px] leading-[1.6] text-ash [text-wrap:pretty]">
             From first samples to your branded product. Start from a finish we already make, or develop your own.
@@ -71,9 +71,9 @@ export default function Curve() {
 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))]">
           {STAGES.map(([t, d], i) => (
-            <Reveal key={t} delay={i * 0.1} className="group flex flex-col gap-4 border-t border-bone/35 pt-6 pr-7 pb-10">
-              <span className="text-[64px] leading-none font-light [font-stretch:125%] text-dusk transition-colors duration-500 group-hover:text-brass">0{i + 1}</span>
-              <span className="text-[22px] font-medium [font-stretch:112%]">{t}</span>
+            <Reveal key={t} delay={i * 0.1} className="m-stage-card group flex flex-col gap-4 border-t border-bone/35 pt-6 pr-7 pb-10">
+              <span className="m-numeral text-[64px] leading-none font-light [font-stretch:125%] text-dusk transition-colors duration-500 group-hover:text-brass">0{i + 1}</span>
+              <span className="m-stage-title text-[22px] font-medium [font-stretch:112%]">{t}</span>
               <span className="text-[15px] leading-[1.6] text-ash">{d}</span>
             </Reveal>
           ))}
@@ -87,7 +87,7 @@ export default function Curve() {
                 className={`group flex w-full flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t border-bone/15 py-5 text-left ${i === START.length - 1 ? "border-b" : ""}`}>
                 <span className="flex items-baseline gap-5">
                   <span className="font-mono text-[11px] text-brass">{open === i ? "—" : "+"}</span>
-                  <span className="text-[clamp(22px,2vw,28px)] font-medium [font-stretch:115%] transition-transform duration-500 ease-cine group-hover:translate-x-3">{t}</span>
+                  <span className="m-row text-[clamp(22px,2vw,28px)] font-medium [font-stretch:115%] transition-transform duration-500 ease-cine group-hover:translate-x-3">{t}</span>
                 </span>
                 <span className="max-w-[420px] text-[15px] leading-[1.6] text-ash" style={{ opacity: open === i ? 1 : 0.55 }}>{d}</span>
               </button>

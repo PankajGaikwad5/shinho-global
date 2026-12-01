@@ -45,7 +45,7 @@ export default function Founder() {
               <span className="mt-3 font-mono text-[11px] uppercase tracking-[.14em] text-ash">{FOUNDER.role}</span>
               {FOUNDER.paragraphs.map((t, i) => (
                 <Reveal key={i} as="p" delay={0.08 * (i + 1)}
-                  className="mt-[clamp(22px,2.6vw,36px)] max-w-[50ch] border-t border-bone/15 pt-7 text-[17px] leading-[1.65] text-mist [text-wrap:pretty]">
+                  className="mt-[clamp(22px,2.6vw,36px)] max-w-[50ch] border-t border-bone/15 pt-7 m-body text-[17px] leading-[1.65] text-mist [text-wrap:pretty]">
                   {t}
                 </Reveal>
               ))}

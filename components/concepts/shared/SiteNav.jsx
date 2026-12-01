@@ -91,8 +91,25 @@ export default function SiteNav({ current }) {
   }, []);
   const tone = !menu && lightGround ? 'dark' : 'light';
 
+  // THE BAR HAS NO BACKGROUND, AND ON A PHONE THAT SHOWS.
+  //
+  // The nav is a transparent bar using mixBlendMode:difference, which is what lets one white logo read
+  // against both the ink and the bone sections. On a laptop there is enough empty margin at the top of
+  // every section that nothing ever arrives underneath it. On a phone there is not: a line of body copy
+  // scrolls straight under the logo and the two sit on top of each other — it happened on the About
+  // prose, the OEM lede, the stage cards, the enquiry intro and the Manufacturing HUD.
+  //
+  // So a scrim, PHONES ONLY (`.m-navscrim` is display:none above 899px, see globals.css). It sits at
+  // z-index 69, under the nav's 70 and the logo's 71, and it fades the ground out rather than drawing a
+  // hard bar, so the bar still reads as part of the page. Its colour follows the same lightGround probe
+  // the logo already uses, so it is bone over a bone section and ink over an ink one — no new machinery
+  // and nothing to keep in sync. The nav blends against it exactly as it blends against the page.
+  const scrim = lightGround ? "236,232,225" : "11,11,12";
+
   return (
     <>
+      <div aria-hidden="true" className="m-navscrim" style={{ display: "none", position: "fixed", top: "0", left: "0", right: "0", height: "92px", zIndex: "69", pointerEvents: "none", background: `linear-gradient(180deg,rgba(${scrim},.96) 0%,rgba(${scrim},.9) 55%,rgba(${scrim},0) 100%)`, opacity: menu ? 0 : 1, transition: "opacity .3s ease" }}></div>
+
       <nav style={{ position: "fixed", top: "0", left: "0", right: "0", zIndex: "70", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "26px clamp(20px,4vw,56px)", color: "#fff", mixBlendMode: "difference", pointerEvents: "none" }}>
         <span aria-hidden="true" style={{ width: "1px", height: "40px" }}></span>
         <div style={{ display: "flex", alignItems: "center", gap: "32px", pointerEvents: "auto" }}>

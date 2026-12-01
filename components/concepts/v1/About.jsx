@@ -94,7 +94,7 @@ export default function About({
             {rows.map(([t, d], i) => (
               <Reveal key={t} delay={i * 0.08}
                 className={`group flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t border-[rgba(21,21,21,.2)] py-5 ${i === rows.length - 1 ? "border-b" : ""}`}>
-                <span className="text-[clamp(22px,2vw,28px)] font-medium [font-stretch:115%] transition-transform duration-500 ease-cine group-hover:translate-x-3">{t}</span>
+                <span className="m-row text-[clamp(22px,2vw,28px)] font-medium [font-stretch:115%] transition-transform duration-500 ease-cine group-hover:translate-x-3">{t}</span>
                 <span className="max-w-[360px] text-[15px] text-[#5d5a55]">{d}</span>
               </Reveal>
             ))}

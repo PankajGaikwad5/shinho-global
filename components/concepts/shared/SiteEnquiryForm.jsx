@@ -36,9 +36,9 @@ import { autoresponderOn, sendEnquiry } from "@/lib/web3forms";
 // reset does not cover them, so the browser's own groove border and notched legend draw a box round the
 // group. Use a div with role="group" instead.
 
-const ROW = "grid grid-cols-1 gap-x-8 gap-y-2 border-t border-bone/15 py-6 transition-colors duration-300 focus-within:border-brass sm:grid-cols-[150px_1fr] sm:items-baseline";
+const ROW = "grid grid-cols-1 gap-x-8 gap-y-2 border-t border-bone/15 py-4 sm:py-6 transition-colors duration-300 focus-within:border-brass sm:grid-cols-[150px_1fr] sm:items-baseline";
 const KEY = "font-mono text-[10px] uppercase tracking-[.16em] text-ash";
-const INPUT = "w-full border-0 bg-transparent p-0 text-[clamp(18px,1.6vw,22px)] [font-family:inherit] font-medium [font-stretch:112%] text-bone outline-none placeholder:font-normal placeholder:[font-stretch:100%] placeholder:text-bone/20";
+const INPUT = "w-full border-0 bg-transparent p-0 m-lead text-[clamp(18px,1.6vw,22px)] [font-family:inherit] font-medium [font-stretch:112%] text-bone outline-none placeholder:font-normal placeholder:[font-stretch:100%] placeholder:text-bone/20";
 
 function Row({ k, hint, children }) {
   return (
@@ -109,7 +109,7 @@ export default function SiteEnquiryForm({
     return (
       <div className="flex min-h-[340px] flex-col justify-center gap-6">
         <span className="font-mono text-[11px] uppercase tracking-[.16em] text-brass">Enquiry received</span>
-        <p className="max-w-[22ch] text-[clamp(30px,3.6vw,56px)] leading-[1.02] font-medium [font-stretch:115%] tracking-[-.03em] text-bone">
+        <p className="max-w-[22ch] m-head text-[clamp(30px,3.6vw,56px)] leading-[1.02] font-medium [font-stretch:115%] tracking-[-.03em] text-bone">
           Thank you. A specialist will come back to you.
         </p>
         {/* Only promised when the Web3Forms autoresponder is switched on for this form. */}
@@ -138,7 +138,7 @@ export default function SiteEnquiryForm({
       {category && (
         <div className={ROW}>
           <span className={KEY}>Product</span>
-          <span className="text-[clamp(18px,1.6vw,22px)] font-medium [font-stretch:112%] text-brass">{category}</span>
+          <span className="m-lead text-[clamp(18px,1.6vw,22px)] font-medium [font-stretch:112%] text-brass">{category}</span>
         </div>
       )}
       <Row k="Name"><input required name="name" autoComplete="name" className={INPUT} /></Row>

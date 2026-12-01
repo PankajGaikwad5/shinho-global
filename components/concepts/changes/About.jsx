@@ -89,13 +89,13 @@ export default function About({ id = "about", lead = false }) {
             {/* One line per sentence. The measure has to clear the LONGEST of them — at 18ch,
                 "Our manufacturing expertise." broke to a fourth line and the heading ate the page. */}
             <Lines as="h2" lines={HEAD}
-              className="max-w-[28ch] text-[clamp(29px,3.5vw,54px)] leading-[1.08] font-normal [font-stretch:108%] tracking-[-.025em]" />
+              className="max-w-[28ch] m-head text-[clamp(29px,3.5vw,54px)] leading-[1.08] font-normal [font-stretch:108%] tracking-[-.025em]" />
           </div>
           {/* The client set this sentence in bold. It is the line that separates SHG from a supplier who
               competes with its own customers, so it carries the band rather than closing a paragraph
               stack — and it gives the right half something to do. */}
           <Reveal as="p" delay={0.12}
-            className="max-w-[32ch] text-[clamp(18px,1.5vw,22px)] font-medium leading-[1.45] [font-stretch:106%] tracking-[-.01em] [text-wrap:pretty] lg:pb-[.4em]">
+            className="max-w-[32ch] m-lead text-[clamp(18px,1.5vw,22px)] font-medium leading-[1.45] [font-stretch:106%] tracking-[-.01em] [text-wrap:pretty] lg:pb-[.4em]">
             {ABOUT.bold}
           </Reveal>
         </div>
@@ -110,7 +110,7 @@ export default function About({ id = "about", lead = false }) {
           <div>
             {ABOUT.paragraphs.map((p, i) => (
               <Reveal as="p" key={p} delay={i * 0.06}
-                className="mb-6 max-w-[52ch] text-[17px] leading-[1.65] text-[#39352f] [text-wrap:pretty] last:mb-0">
+                className="m-body m-body-gap mb-6 max-w-[52ch] text-[17px] leading-[1.65] text-[#39352f] [text-wrap:pretty] last:mb-0">
                 {p}
               </Reveal>
             ))}
@@ -121,7 +121,7 @@ export default function About({ id = "about", lead = false }) {
           {AUDIENCE.map(([t, d], i) => (
             <Reveal key={t} delay={i * 0.08}
               className={`group flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t border-[rgba(21,21,21,.2)] py-5 ${i === AUDIENCE.length - 1 ? "border-b" : ""}`}>
-              <span className="text-[clamp(22px,2vw,28px)] font-medium [font-stretch:115%] transition-transform duration-500 ease-cine group-hover:translate-x-3">{t}</span>
+              <span className="m-row text-[clamp(22px,2vw,28px)] font-medium [font-stretch:115%] transition-transform duration-500 ease-cine group-hover:translate-x-3">{t}</span>
               <span className="max-w-[360px] text-[15px] text-[#5d5a55]">{d}</span>
             </Reveal>
           ))}

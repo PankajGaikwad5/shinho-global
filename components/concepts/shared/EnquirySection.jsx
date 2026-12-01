@@ -54,7 +54,7 @@ export default function EnquirySection({ video, logo, form, links = FAMILIES.map
               ) : (
                 <div className="flex flex-col gap-2">
                   <span className="font-mono text-[10px] uppercase tracking-[.16em] text-ash">Direct</span>
-                  <a href={`mailto:${EMAIL}`} className="text-[clamp(18px,1.6vw,22px)] font-medium [font-stretch:112%]">{EMAIL}</a>
+                  <a href={`mailto:${EMAIL}`} className="m-lead text-[clamp(18px,1.6vw,22px)] font-medium [font-stretch:112%]">{EMAIL}</a>
                 </div>
               )}
             </Reveal>

@@ -23,7 +23,7 @@ export default function Materials({
   compact = false,
   // V1 shows three panels, so its 44px name fits a collapsed one. Five panels are ~200px wide and the name
   // runs straight off the edge, so a page with more panels passes a smaller one. Default is V1's string.
-  nameClass = "text-[clamp(28px,2.8vw,44px)] leading-none font-medium [font-stretch:118%] tracking-[-.025em]",
+  nameClass = "m-panel-name text-[clamp(28px,2.8vw,44px)] leading-none font-medium [font-stretch:118%] tracking-[-.025em]",
   // A collapsed panel is a fraction of an open one's width, so a long name ("Architectural Interior Films
   // & Top Layers") runs straight off the edge at the open size and is clipped. A page with long names
   // passes a smaller class for the closed state; the size then transitions with the panel. Default null
@@ -45,7 +45,7 @@ export default function Materials({
   return (
     <section id={id} className="bg-ink pt-[clamp(88px,10vw,140px)] text-bone">
       <div className="mx-auto mb-[clamp(40px,5vw,64px)] flex max-w-[1360px] flex-wrap items-end justify-between gap-x-12 gap-y-6 px-[clamp(20px,4vw,56px)]">
-        <Lines lines={lines} className="text-[clamp(44px,6vw,96px)] leading-[.92] font-medium [font-stretch:120%] tracking-[-.035em]" />
+        <Lines lines={lines} className="m-display text-[clamp(44px,6vw,96px)] leading-[.92] font-medium [font-stretch:120%] tracking-[-.035em]" />
         <Reveal as="p" className="max-w-[360px] text-[15px] leading-[1.6] text-ash">{lede}</Reveal>
       </div>
       <div className="flex gap-0.5" style={{ flexDirection: narrow ? "column" : "row", height: narrow ? "auto" : "86vh" }}>
@@ -58,7 +58,7 @@ export default function Materials({
               <div className={`absolute inset-0 transition-transform duration-[1.6s] ease-cine ${open ? "scale-100" : "scale-110"}`}>
                 {f.video ? <Video media={f.video} active={open} /> : <div className="h-full w-full bg-cover bg-center" style={{ backgroundImage: `url(${f.img})` }} />}
               </div>
-              <div className="absolute inset-0" style={{ background: scrim }} />
+              <div className="m-scrim absolute inset-0" style={{ background: scrim }} />
               <div className={`absolute inset-x-0 bottom-0 flex flex-col gap-[18px] ${padClass}`}>
                 <span className="font-mono text-[11px] tracking-[.14em] text-brass">{f.n}</span>
                 {/* The two-size name (and the wrap guard that goes with it) only exist when a page

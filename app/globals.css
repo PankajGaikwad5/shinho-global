@@ -96,3 +96,124 @@ html.lenis body {
 [data-on="1"] .v1h-eye{opacity:1;transition:opacity 1.2s ease .1s}
 [data-on="1"] .v1h-sub{opacity:1;transform:none;transition:opacity 1.4s ease .45s,transform 1.8s cubic-bezier(.25,.6,.25,1) .45s}
 @media (prefers-reduced-motion: reduce){.v1h-sub{transition:none}}
+
+/* PHONES ONLY. The hero stage carries height:100vh as an INLINE style and always will — that is the
+   desktop value and nothing in this file may be the only thing holding it up. This rule does one
+   thing: below 900px, swap 100vh for 100svh. On a phone 100vh is the viewport with the browser
+   toolbar RETRACTED, so while the toolbar shows, a 100vh sticky box is taller than what you can see
+   and anything centred in it sits low. !important is needed only to beat that inline height. */
+@media (max-width:899px){
+  @supports (height:100svh){ .hero-vh{height:100svh!important} }
+}
+
+/* ---------- The homepage hero's type, PHONES ONLY (changes/Hero.jsx) ----------
+   Everything here is inside max-width:899px and uses !important only because the sizes it is
+   replacing are inline styles. At 900px and above NONE of this applies and the hero is exactly what
+   it always was.
+
+   Why the phone needs its own scale. The message cards sit at z=-400 under a 1000px perspective, so
+   every size on them RENDERS AT 0.714x. Measured on a 390px screen with the desktop values:
+   headline 32px, supporting line 16px — a 2:1 ratio where desktop runs 5.5:1, so the supporting
+   line competes with the headline instead of sitting under it, and on the scenes that use the
+   smaller step the headline was the SMALLER of the two. The CTA labels rendered at 10.7px inside
+   38px pills: tiny text, chunky padding.
+
+   The max of each headline clamp is that step's own desktop value at 899px (11vw of 899 = 99, 9.4vw
+   = 84, 8.2vw = 74, 6.6vw = 59, 5.4vw = 48), so nothing jumps as you cross the breakpoint. The min
+   is set so the floor only binds below ~325px: at 360 the vw term still wins. A floor that wins on a
+   real phone forces a size
+   the client's line breaks were not written for. Raise a floor and you break the line breaks.
+
+   The supporting line and the CTA DO step up at 900px: they are deliberately larger relative to the
+   headline on a phone than the desktop ratio would give, because the desktop ratio puts them below
+   reading size. That step is intended. */
+@media (max-width:899px){
+  .v1h-h1{font-size:clamp(45px,13.5vw,99px)!important}
+  .v1h-h3{font-size:clamp(39px,11.8vw,84px)!important}
+  .v1h-h4{font-size:clamp(34px,10.5vw,74px)!important}
+  .v1h-h5{font-size:clamp(29px,8.6vw,59px)!important}
+  .v1h-h6{font-size:clamp(24px,7.2vw,48px)!important}
+  .v1h-subt{font-size:clamp(16px,5.2vw,22px)!important;line-height:1.3!important}
+  .v1h-cta{font-size:clamp(16px,5.4vw,20px)!important;padding:clamp(12px,3.1vw,15px) clamp(20px,5.4vw,30px)!important}
+}
+
+/* ================= SITE-WIDE PHONE TYPE SCALE (<900px) =================
+   THE BUG THIS FIXES, once, for the whole site.
+
+   Nearly every display size on this site is `clamp(FLOOR, Nvw, MAX)` where FLOOR was chosen as "the
+   smallest this should ever get" on a laptop. But a clamp floor WINS when the vw term falls below it,
+   so on a phone the floor is not a safety net — it is the only value that ever applies, and it is a
+   desktop size. `clamp(44px,6vw,96px)`, the main section heading, is 6vw = 23px at 390 and 20px at
+   330, so the 44px floor governs every phone there is. At 44px with font-stretch 120%, the word
+   "partnership." is ~370px wide against a 290px measure: it ran off the screen, and headings broke
+   one or two words to a line all over the site.
+
+   The rule, and it applies to any size added later: A FLOOR MUST ONLY BIND BELOW ~300px. If the floor
+   is larger than the vw term at 360px, the type is not responsive — it is desktop type on a phone.
+
+   Every class below is inside max-width:899px and nothing here applies at 900px or above: the site on
+   a laptop is byte-for-byte what it was. Each MAX is that size's own existing value at 899px, so
+   nothing jumps as the breakpoint is crossed. No !important is needed — this file is unlayered and
+   unlayered CSS beats Tailwind's @layer utilities (see the note at the top of this file).
+
+   These are plain CSS so that one definition covers every page at once. Applied in the components
+   next to the original Tailwind size, never replacing it. */
+@media (max-width:899px){
+  /* Section headings — was clamp(44px,6vw,96px) / clamp(26px,6vw,96px). 899px value: 54. */
+  .m-display{font-size:clamp(26px,9vw,54px)}
+  /* Sub-headings and the enquiry confirmation — was clamp(29px,3.5vw,54px) / clamp(30px,3.6vw,56px). */
+  .m-head{font-size:clamp(22px,7.6vw,32px)}
+  /* Open material-panel name — was clamp(28px,2.8vw,44px). 899px value: 28. */
+  .m-panel-name{font-size:clamp(20px,6.7vw,28px)}
+  /* Lead paragraphs and form inputs — was clamp(18px,1.5vw,22px) / clamp(18px,1.6vw,22px). */
+  .m-lead{font-size:clamp(14px,4.85vw,18px)}
+  /* Hairline list rows — was clamp(22px,2vw,28px). 899px value: 22. */
+  .m-row{font-size:clamp(17px,5.75vw,22px)}
+  /* Headline figures — was clamp(40px,4vw,60px). 899px value: 40. */
+  .m-stat{font-size:clamp(27px,9.1vw,40px)}
+  /* Manufacturing shot title — was clamp(22px,2.6vw,38px). 899px value: 23.4. */
+  .m-shot{font-size:clamp(16px,5.45vw,23px)}
+  /* Stage numerals. These had NO clamp at all: a flat 64px, which is a quarter of a phone's width. */
+  .m-numeral{font-size:clamp(34px,11vw,64px)}
+  /* Stage titles — flat 22px, fine on a laptop, heavy next to a reduced numeral. */
+  .m-stage-title{font-size:clamp(18px,5.4vw,22px)}
+  /* Body prose. 17px/1.65 is a comfortable desktop measure of ~52ch; on a ~290px measure it is ~34ch,
+     so the same leading reads as loose, airy and hard to follow. Tighter size and tighter leading. */
+  .m-body{font-size:16px;line-height:1.52}
+  .m-body-gap{margin-bottom:1.1rem}
+  /* The fixed nav has no background, so page text scrolled underneath it and collided with the logo
+     on section after section. This is the scrim behind it — PHONES ONLY, and display:none otherwise,
+     so the laptop nav keeps its clean transparent bar. */
+  .m-navscrim{display:block!important}
+}
+
+/* Material-panel scrim, PHONES ONLY. Both scrims on the site are ink over bone text, and both are
+   built for a panel where the open text block is a short column in the lower half — on desktop the
+   default barely darkens the middle at all (`.25 → .1 → .88`). On a phone every panel is open, the
+   text runs the full height of a tall panel, and the upper half of it sits on an unscrimmed
+   photograph: a lede over a bright sky is simply not readable. !important because the gradient is an
+   inline style carried as a prop. Above 899px the page's own scrim is untouched.
+
+   THE FIRST VERSION OF THIS RULE DID NOTHING ON /cast-films. It was tuned against the Materials
+   DEFAULT (.25 → .1 → .88) and came out at .62/.72/.94 — but /cast-films passes its own .55/.62/.96,
+   so the override was a hair darker at the top and LIGHTER at the bottom. If you retune this, check it
+   against every scrim passed in, not just the default. */
+@media (max-width:899px){
+  .m-scrim{background:linear-gradient(180deg,rgba(11,11,12,.70) 0%,rgba(11,11,12,.80) 38%,rgba(11,11,12,.95) 100%)!important}
+}
+
+/* Stage cards (OEM "01 Specify", the four-stage curve), PHONES ONLY.
+   The numeral used to be a flat 64px and the card's gap-4 / pt-6 / pb-10 were in proportion to it.
+   Cutting the numeral to a phone size without touching the spacing left the card mostly whitespace —
+   the gaps had not changed, so the card read as MORE loosely set than before, not less. Spacing has to
+   come down with the type it was spacing.
+
+   padding-right:0 is the other half. `pr-7` is a COLUMN GUTTER: on desktop these cards sit three or
+   four across and the 28px keeps one card off the next. In a single mobile column there is no next
+   card, but the `border-t` still spans the card's full width while every child (photo, numeral,
+   title, prose) stops 28px short of it. The rule visibly overshoots everything beneath it. Measured
+   on the user's screenshot: rule x25..304, photo x25..276. Any border-t paired with a pr-* needs this
+   check. */
+@media (max-width:899px){
+  .m-stage-card{gap:.625rem;padding-top:1.125rem;padding-right:0;padding-bottom:1.5rem}
+}

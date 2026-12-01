@@ -32,20 +32,20 @@ export default function Oem({
         <div className="mb-[clamp(56px,7vw,96px)] flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div className="flex max-w-[860px] flex-col gap-5">
             <span className="font-mono text-[11px] uppercase tracking-[.14em] text-[#5d5a55]">{eyebrow}</span>
-            <Lines lines={lines} className="text-[clamp(44px,6vw,96px)] leading-[.92] font-medium [font-stretch:120%] tracking-[-.035em]" />
+            <Lines lines={lines} className="m-display text-[clamp(44px,6vw,96px)] leading-[.92] font-medium [font-stretch:120%] tracking-[-.035em]" />
           </div>
           <Reveal as="p" className="max-w-[380px] text-[15px] leading-[1.6] text-[#5d5a55] [text-wrap:pretty]">{lede}</Reveal>
         </div>
         <div className={grid}>
           {steps.map(([n, t, d, m], i) => (
-            <Reveal key={n} delay={i * 0.1} className="group flex flex-col gap-4 border-t border-[#151515] pt-6 pr-7 pb-10">
+            <Reveal key={n} delay={i * 0.1} className="m-stage-card group flex flex-col gap-4 border-t border-[#151515] pt-6 pr-7 pb-10">
               {m && (
                 <div className="relative mb-2 aspect-[4/3] overflow-hidden bg-[#d8d2c8] grayscale transition-[filter] duration-700 group-hover:grayscale-0">
                   {m.video ? <Video media={m.video} /> : <div className="h-full w-full bg-cover bg-center transition-transform duration-[1.4s] ease-cine group-hover:scale-110" style={{ backgroundImage: `url(${m.img})` }} />}
                 </div>
               )}
-              <span className="text-[64px] leading-none font-light [font-stretch:125%] text-[#a39c90] transition-colors duration-500 group-hover:text-brass">{n}</span>
-              <span className="text-[22px] font-medium [font-stretch:112%]">{t}</span>
+              <span className="m-numeral text-[64px] leading-none font-light [font-stretch:125%] text-[#a39c90] transition-colors duration-500 group-hover:text-brass">{n}</span>
+              <span className="m-stage-title text-[22px] font-medium [font-stretch:112%]">{t}</span>
               <span className="text-[15px] leading-[1.6] text-[#5d5a55]">{d}</span>
             </Reveal>
           ))}

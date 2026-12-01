@@ -34,8 +34,20 @@ import { MATS, U } from "@/lib/materials";
 // call is that it is centred, behind the type, which is where it started. Keep the client's opening
 // rule in view if it is ever enlarged: words must not end up hidden behind it.
 const BOX = { width: "min(72vw,1040px)", height: "min(68vh,560px)" };
-// Below this width the headline fills the screen and there is no clear side column, so it is hidden.
-const MIN_WIDTH = 900;
+
+// ON A PHONE.
+//
+// This used to be hidden outright below 900px (`if (!wide) return null`), which is why scenes 01 and 05
+// were blank on mobile. That was never a performance guard — the canvas already only renders while one
+// of the two scenes is in reach — it was the client's opening rule: words must never be covered by
+// moving products, and on a 390px screen the headline fills the middle, where the roll sits.
+//
+// The user's call (1 Dec) is that it is centred behind the type on mobile as it is on desktop. To keep
+// the words first, the phone version is smaller relative to the screen and carried at half opacity, so
+// it reads as depth behind the headline rather than as something competing with it.
+const NARROW = 900;
+const BOX_SM = { width: "min(94vw,560px)", height: "min(46vh,420px)" };
+const DIM_SM = .5;
 
 // The finish on the film.
 const FINISH = MATS.find((m) => m.code === "CF-305") || MATS[1];
@@ -169,7 +181,7 @@ function Rig({ fitRef }) {
   return null;
 }
 
-function Scenes({ st, plateaus, wrapRef, fitRef }) {
+function Scenes({ st, plateaus, wrapRef, fitRef, dim }) {
   const g1 = useRef(null), g5 = useRef(null), roll1 = useRef(null), web = useRef(null);
   const still = useRef(false);
   useEffect(() => { still.current = matchMedia("(prefers-reduced-motion: reduce)").matches; }, []);
@@ -246,7 +258,7 @@ function Scenes({ st, plateaus, wrapRef, fitRef }) {
       g.rotation.y = (out ? 1 : -1) * (1 - p) * shot.turn;
     });
 
-    if (wrapRef.current) wrapRef.current.style.opacity = String(Math.round(lead * 1000) / 1000);
+    if (wrapRef.current) wrapRef.current.style.opacity = String(Math.round(lead * dim * 1000) / 1000);
 
     if (still.current || p1 <= 0.01) return;
     // The finish travels along the web and the roll takes it up at the same rate. Reached through the
@@ -308,10 +320,11 @@ export default function RollStage({ st, plateaus }) {
   const fitRef = useRef(null);
   const [onScreen, setOnScreen] = useState(false);
   const [near, setNear] = useState(true);
-  const [wide, setWide] = useState(false);
+  // Starts false so the server render and the first client render agree; the effect settles it.
+  const [small, setSmall] = useState(false);
 
   useEffect(() => {
-    const onResize = () => setWide(window.innerWidth >= MIN_WIDTH);
+    const onResize = () => setSmall(window.innerWidth < NARROW);
     onResize();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -334,18 +347,18 @@ export default function RollStage({ st, plateaus }) {
       setNear(live(plateaus[0]) || live(plateaus[1]));
     }, 120);
     return () => { io.disconnect(); clearInterval(id); };
-  }, [st, plateaus, wide]);
+  }, [st, plateaus]);
 
-  if (!wide) return null;
+  const box = small ? BOX_SM : BOX;
 
   return (
     <div
       ref={wrapRef}
-      style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: BOX.width, height: BOX.height, opacity: 0, pointerEvents: "none" }}
+      style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: box.width, height: box.height, opacity: 0, pointerEvents: "none" }}
     >
       <Canvas
         frameloop={onScreen && near ? "always" : "never"}
-        dpr={[1, 1.5]}
+        dpr={small ? [1, 1.25] : [1, 1.5]}
         camera={{ position: CAM, fov: BASE_FOV }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
@@ -354,7 +367,7 @@ export default function RollStage({ st, plateaus }) {
         <ambientLight intensity={0.4} />
         <directionalLight position={[3, 4, 2]} intensity={1.15} />
         <Suspense fallback={null}>
-          <Scenes st={st} plateaus={plateaus} wrapRef={wrapRef} fitRef={fitRef} />
+          <Scenes st={st} plateaus={plateaus} wrapRef={wrapRef} fitRef={fitRef} dim={small ? DIM_SM : 1} />
         </Suspense>
       </Canvas>
     </div>

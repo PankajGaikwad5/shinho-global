@@ -55,7 +55,7 @@ export default function Manufacturing({
       <div className="mx-auto mb-12 flex max-w-[1360px] flex-wrap items-end justify-between gap-x-12 gap-y-6 px-[clamp(20px,4vw,56px)]">
         <div className="flex max-w-[820px] flex-col gap-5">
           <span className="font-mono text-[11px] uppercase tracking-[.14em] text-stone">{eyebrow}</span>
-          <Lines lines={lines} className="text-[clamp(44px,6vw,96px)] leading-[.92] font-medium [font-stretch:120%] tracking-[-.035em]" />
+          <Lines lines={lines} className="m-display text-[clamp(44px,6vw,96px)] leading-[.92] font-medium [font-stretch:120%] tracking-[-.035em]" />
         </div>
         <Reveal as="p" className="max-w-[400px] text-[15px] leading-[1.6] text-ash [text-wrap:pretty]">{lede}</Reveal>
       </div>
@@ -68,14 +68,14 @@ export default function Manufacturing({
           </div>
         ))}
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.5)_0%,rgba(0,0,0,0)_25%,rgba(0,0,0,0)_62%,rgba(0,0,0,.7)_100%)]" />
-        <div className="absolute inset-x-[clamp(20px,4vw,56px)] top-6 flex justify-between gap-4 font-mono text-[11px] uppercase tracking-[.12em] text-bone/85">
+        <div className="absolute inset-x-[clamp(20px,4vw,56px)] top-6 flex flex-wrap justify-between gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[.12em] text-bone/85">
           <span className="flex items-center gap-2.5">{live && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#d4473a]" />}{hud}</span>
           {live && <span ref={tcRef}>00:00:00:00</span>}
         </div>
         <div className="absolute inset-x-[clamp(20px,4vw,56px)] bottom-7 flex flex-col gap-[18px]">
           <div className="flex flex-wrap items-baseline gap-[18px]">
             <span className="font-mono text-xs text-bone/70">0{shot + 1} / {String(shots.length).padStart(2, "0")}</span>
-            <span key={shot} className="text-[clamp(22px,2.6vw,38px)] font-medium [font-stretch:118%] tracking-[-.02em] animate-[fadeUp_.9s_cubic-bezier(.6,0,.2,1)]">{shots[shot][0]}</span>
+            <span key={shot} className="m-shot text-[clamp(22px,2.6vw,38px)] font-medium [font-stretch:118%] tracking-[-.02em] animate-[fadeUp_.9s_cubic-bezier(.6,0,.2,1)]">{shots[shot][0]}</span>
           </div>
           <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${shots.length},minmax(0,1fr))` }}>
             {shots.map(([title], i) => (
@@ -92,7 +92,7 @@ export default function Manufacturing({
       <div className="mx-auto mt-16 grid max-w-[1360px] grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-8 px-[clamp(20px,4vw,56px)]">
         {facts.map(([t, d, big], i) => (
           <Reveal key={t} delay={i * 0.1} className="flex flex-col gap-2.5 border-t border-bone/15 pt-5">
-            <span className={big ? "text-[clamp(40px,4vw,60px)] leading-none font-medium [font-stretch:122%] tracking-[-.04em]" : "text-xl font-medium [font-stretch:112%]"}>{t}</span>
+            <span className={big ? "m-stat text-[clamp(40px,4vw,60px)] leading-none font-medium [font-stretch:122%] tracking-[-.04em]" : "text-xl font-medium [font-stretch:112%]"}>{t}</span>
             <span className="text-sm leading-[1.55] text-ash">{d}</span>
           </Reveal>
         ))}

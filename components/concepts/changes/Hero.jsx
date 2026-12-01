@@ -59,6 +59,37 @@ const CLUSTERS = [
   { cat: null, z: -10700, n: 11, spread: 2600, offset: 3 },             // 04 finish variations
   { cat: null, z: -15800, n: 5, spread: 2600, offset: 13 },             // 06 thinning toward the close
 ];
+// THE TUNNEL IS MEASURED IN PIXELS, SO IT HAS TO BE SCALED TO THE VIEWPORT.
+//
+// Every number in this file that positions something in the 3D scene — panel radii, the look-around
+// angles, the "has it left the frame" thresholds — was tuned on a 1440x900 laptop and was then applied
+// unchanged at every size. On a 390px phone that meant:
+//
+//   - the material panels sit at x up to +-1890px and y up to +-1000px. Projected, every panel that the
+//     frame rule lets you see is already past the edge of a 390px screen, so the tunnel is EMPTY and the
+//     opening stops reading as 3D space at all. Nothing to do with performance.
+//   - the idle camera drift (+-1.2deg) swings a held card +-21px sideways. That is 1.5% of a 1440 screen
+//     and 5.4% of a 390 one, which is why the mobile hero looks off-centre.
+//
+// So the geometry is expressed as a FRACTION of the viewport and only ever scaled DOWN: at 1440x900 and
+// above, every value below is exactly what it was, and the desktop look is untouched.
+const REF_W = 1440, REF_H = 900;
+const wScale = () => Math.min(1, window.innerWidth / REF_W);
+const hScale = () => Math.min(1, window.innerHeight / REF_H);
+// NO LOOK-AROUND ON A PHONE AT ALL.
+//
+// The first attempt only SCALED the drift down on mobile. It still read as broken, and it is worth
+// being clear why: `rotateY` is applied as translateZ(1000)·rotate·translateZ(-1000), so a card held
+// at z=-400 moves 1400·sin(th) and is projected at 1000/1400 — about 17.5px of sideways swing per
+// degree, at any screen size. On a laptop the headline has margin either side and a few pixels of
+// wander is the point. On a 390px screen the headline reaches both edges, the eye measures it against
+// them, and ANY offset reads as "not centred" rather than as camera drift.
+//
+// There is also nothing to serve: `stageDown` ignores pointerType 'touch', so drag-to-look does not
+// exist on a phone. All that was left below 900px was an idle wobble knocking the client's headline
+// off centre. Below NO_LOOK the scene is dead still and the type is centred to the pixel.
+const NO_LOOK = 900;
+
 const H_STYLE = { margin: "0", fontSize: "clamp(40px,11vw,176px)", lineHeight: ".88", fontWeight: "500", fontStretch: "122%", letterSpacing: "-.045em" };
 const H3_STYLE = { ...H_STYLE, fontSize: "clamp(34px,9.4vw,152px)", lineHeight: ".9" };
 // V1's scenes are two or three short lines ("Behind Every / Surface."), so one size fits them all. The
@@ -84,12 +115,24 @@ const headStyle = (head) => {
   if (longest <= 23) return H5_STYLE;
   return H6_STYLE;
 };
+// The same five steps as a class, so globals.css can resize them BELOW 900px only. The inline sizes
+// above stay exactly as they are and still govern every desktop width; see the `v1h-h*` block there
+// for why the phone needs its own scale and what the numbers are.
+const headClass = (head) => {
+  const longest = Math.max(...head.map((l) => l.length));
+  if (longest <= 12) return head.length > 2 ? "v1h-h3" : "v1h-h1";
+  if (longest <= 17) return "v1h-h4";
+  if (longest <= 23) return "v1h-h5";
+  return "v1h-h6";
+};
 
 export default function Hero() {
   const [chapter, setChapter] = useState(0);
   const heroRef = useRef(null), stageRef = useRef(null), sceneRef = useRef(null), panelsRef = useRef(null);
   const depthRef = useRef(null), hintRef = useRef(null), barRef = useRef(null);
   const look = useRef({x:0,y:0,tx:0,ty:0,dx:0,dy:0,drag:null});
+  // Viewport-relative scales, refreshed on resize and read by both the frame loop and the drag handlers.
+  const vp = useRef({ look: 1, hx: 300, rx: 160, hy: 220, ry: 120 });
   // Camera travel, shared with RollStage so the roll arrives and leaves with its scene.
   const st = useRef({ travel: 0 });
 
@@ -98,6 +141,9 @@ export default function Hero() {
     host.innerHTML = '';
     let seed = 11; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const panels = [];
+    // Built once, at the size the page loaded at. A resize re-scales the frame thresholds below (cheap)
+    // but does not rebuild the panels — the same as before, when nothing responded to resize at all.
+    const XK = wScale(), YK = hScale();
     CLUSTERS.forEach(({cat, z: Z, n, spread, offset = 0}, ci) => {
       const list = !cat ? MATS : Array.isArray(cat) ? MATS.filter(m => cat.includes(m.cat)) : MATS.filter(m => m.cat === cat);
       for (let k = 0; k < n; k++) {
@@ -105,11 +151,19 @@ export default function Hero() {
         const z = Z + spread*.47 - (n > 1 ? k/(n - 1) : .47)*spread + (rnd() - .5)*240;
         const a = k*2.399 + ci*1.1 + rnd()*.4;
         const r = (ci === 0 && k < 4 ? 820 : 620) + rnd()*440;
-        const x = Math.cos(a)*r*1.5, y = Math.sin(a)*r*.8;
-        const tall = rnd() < .55, w = tall ? 250 + rnd()*110 : 380 + rnd()*150, h = tall ? w*1.38 : w*.66;
+        // x0/y0 are the laptop-tuned positions; x/y are those scaled to this viewport. The panel's own
+        // turn still comes from x0/y0, so a phone panel is angled the same as a desktop one.
+        const x0 = Math.cos(a)*r*1.5, y0 = Math.sin(a)*r*.8;
+        const x = x0*XK, y = y0*YK;
+        const tall = rnd() < .55, w0 = tall ? 250 + rnd()*110 : 380 + rnd()*150;
+        // Size scales with the viewport too, so a panel covers the same share of the screen as it does
+        // on the laptop — unscaled, a 380px panel is most of a phone.
+        const w = w0*XK, h = tall ? w*1.38 : w*.66;
         const el = document.createElement('div');
-        el.style.cssText = `position:absolute;left:0;top:0;width:${w.toFixed(0)}px;transform:translate(-50%,-50%) translate3d(${x.toFixed(0)}px,${y.toFixed(0)}px,${z.toFixed(0)}px) rotateY(${(-x/1000*30).toFixed(1)}deg) rotateX(${(y/1000*18).toFixed(1)}deg);opacity:0;visibility:hidden`;
-        el.innerHTML = `<div style="width:100%;height:${h.toFixed(0)}px;background:#1c1c1c url(${U(m.img, 800)}) center/cover;box-shadow:0 40px 80px rgba(0,0,0,.35)"></div><div style="display:flex;justify-content:space-between;gap:12px;margin-top:14px;font:500 12px/1 ${MONO};letter-spacing:.1em;text-transform:uppercase"><span>${m.code}</span><span>${m.name}</span></div>`;
+        el.style.cssText = `position:absolute;left:0;top:0;width:${w.toFixed(0)}px;transform:translate(-50%,-50%) translate3d(${x.toFixed(0)}px,${y.toFixed(0)}px,${z.toFixed(0)}px) rotateY(${(-x0/1000*30).toFixed(1)}deg) rotateX(${(y0/1000*18).toFixed(1)}deg);opacity:0;visibility:hidden`;
+        // The caption scales with the panel — at a phone's panel size a fixed 12px label is a banner.
+        const cf = Math.max(9, Math.round(12*XK)), cm = Math.max(6, Math.round(14*XK));
+        el.innerHTML = `<div style="width:100%;height:${h.toFixed(0)}px;background:#1c1c1c url(${U(m.img, 800)}) center/cover;box-shadow:0 40px 80px rgba(0,0,0,.35)"></div><div style="display:flex;justify-content:space-between;gap:${Math.max(6, Math.round(12*XK))}px;margin-top:${cm}px;font:500 ${cf}px/1 ${MONO};letter-spacing:.1em;text-transform:uppercase"><span>${m.code}</span><span>${m.name}</span></div>`;
         host.appendChild(el);
         panels.push({el, z, x, y, op: -1});
       }
@@ -132,6 +186,20 @@ export default function Hero() {
 
     const onMouse = e => { L.tx = (e.clientX/window.innerWidth - .5); L.ty = (e.clientY/window.innerHeight - .5); };
 
+    // The frame rule below ("has this panel swept past the edge?") is in screen pixels, so it has to
+    // track the half-viewport. 300/160/220/120 are the laptop values; they are unchanged at 1440x900.
+    const onResize = () => {
+      const kx = wScale(), ky = hScale();
+      // noX: on a phone the message card is nearly the full width of the screen, so the "far enough
+      // off-centre to be seen" test cannot be met sideways without the panel landing ON the headline —
+      // which is both ugly and against the client's opening rule. Below 900px the sideways branch is
+      // dropped and panels are shown only in the bands above and below the type, which is where a tall
+      // phone has the room anyway. On desktop both branches stay, exactly as before.
+      vp.current = { look: window.innerWidth < NO_LOOK ? 0 : kx, noX: window.innerWidth < NO_LOOK,
+                     hx: 300*kx, rx: 160*kx, hy: 220*ky, ry: 120*ky };
+    };
+    onResize();
+
     const tickHero = (k, now) => {
       const hero = heroRef.current, scene = sceneRef.current; if (!hero || !scene) return;
       const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - window.innerHeight);
@@ -139,7 +207,9 @@ export default function Hero() {
       const prev = travel;
       travel += (beatTravel(p) - travel)*Math.min(1, .055*k);
       if (r.bottom < 0) return;
-      const inten = MOTION_INTENSITY;
+      const V = vp.current;
+      // Degrees in, pixels out: the swing is scaled so it is the same SHARE of the screen everywhere.
+      const inten = MOTION_INTENSITY*V.look;
       if (!L.drag) { L.dx *= Math.pow(.92, k); L.dy *= Math.pow(.92, k); }
       const tx = L.tx*9*inten + L.dx + Math.sin(now/4200)*1.2*inten, ty = -L.ty*6*inten + L.dy + Math.cos(now/5100)*.8*inten;
       L.x += (tx - L.x)*.06*k; L.y += (ty - L.y)*.06*k;
@@ -152,7 +222,7 @@ export default function Hero() {
       for (const q of panels) {
         const d = q.z + travel;
         let op = Math.min(cl((d + 3600)/1400), cl((-d - 60)/420));
-        if (op > 0 && d < -60) { const s = 1000/(-d), sx = Math.abs(q.x)*s, sy = Math.abs(q.y)*s; op *= cl(Math.max((sx - 300)/160, (sy - 220)/120)); }
+        if (op > 0 && d < -60) { const s = 1000/(-d), sx = Math.abs(q.x)*s, sy = Math.abs(q.y)*s, fy = (sy - V.hy)/V.ry; op *= cl(V.noX ? fy : Math.max((sx - V.hx)/V.rx, fy)); }
         setOp(q, op);
       }
       for (const q of texts) {
@@ -187,10 +257,12 @@ export default function Hero() {
     };
 
     window.addEventListener('mousemove', onMouse);
+    window.addEventListener('resize', onResize);
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('mousemove', onMouse);
+      window.removeEventListener('resize', onResize);
       host.innerHTML = '';
     };
   }, []);
@@ -217,8 +289,10 @@ export default function Hero() {
       L.drag.held = true;
       try { e.currentTarget.setPointerCapture(L.drag.id); } catch {}
     }
-    L.dx = Math.max(-38, Math.min(38, L.dx + (e.clientX - L.drag.x)*.08));
-    L.dy = Math.max(-22, Math.min(22, L.dy - (e.clientY - L.drag.y)*.06));
+    // Same scale as the idle drift: a drag moves the scene by the same share of the screen at any size.
+    const k = vp.current.look, mx = 38*k, my = 22*k;
+    L.dx = Math.max(-mx, Math.min(mx, L.dx + (e.clientX - L.drag.x)*.08));
+    L.dy = Math.max(-my, Math.min(my, L.dy - (e.clientY - L.drag.y)*.06));
     L.drag = { x: e.clientX, y: e.clientY, id: L.drag.id, held: true };
   };
   const stageUp = () => { look.current.drag = null; };
@@ -233,7 +307,12 @@ export default function Hero() {
 
   return (
     <section ref={heroRef} id="top" style={{ position: "relative", height: SCROLL_LENGTH + 'vh', background: heroBg, transition: "background .8s ease" }}>
-      <div ref={stageRef} onPointerDown={stageDown} onPointerMove={stageMove} onPointerUp={stageUp} onPointerCancel={stageUp} style={{ position: "sticky", top: "0", height: "100vh", minHeight: "560px", overflow: "hidden", perspective: "1000px", perspectiveOrigin: "50% 50%", color: heroInk, cursor: "grab", touchAction: "pan-y", userSelect: "none" }}>
+      {/* height STAYS INLINE at 100vh. It was briefly moved out to a `.hero-vh` class so the class could
+          also carry 100svh; when that class did not reach the element the stage had nothing left but
+          minHeight and collapsed to 560px — cropped on desktop, and short of the screen on mobile.
+          `hero-vh` now only ever ADDS 100svh, below 900px, and has to out-shout this inline value to do
+          it. If the stylesheet never loads, every screen still gets exactly the 100vh it always had. */}
+      <div ref={stageRef} className="hero-vh" onPointerDown={stageDown} onPointerMove={stageMove} onPointerUp={stageUp} onPointerCancel={stageUp} style={{ position: "sticky", top: "0", height: "100vh", minHeight: "560px", overflow: "hidden", perspective: "1000px", perspectiveOrigin: "50% 50%", color: heroInk, cursor: "grab", touchAction: "pan-y", userSelect: "none" }}>
         {/* Scene 01's film winding onto a roll and scene 05's roll + carton. Behind the message cards,
             never in front: the opening rules say words must never be covered by moving products. */}
         <RollStage st={st} plateaus={[PLATEAU[0], PLATEAU[4]]} />
@@ -244,12 +323,12 @@ export default function Hero() {
           {SEQUENCE.map((m, i) => {
             const z = MSG_Z[i], Tag = i === 0 ? 'h1' : 'h2';
             return (
-              <div key={i} data-depth={z} data-card="" style={{ position: "absolute", left: "0", top: "0", width: "min(1400px,130vw)", transform: `translate(-50%,-50%) translateZ(${z}px)`, display: "flex", flexDirection: "column", alignItems: "center", gap: "30px", textAlign: "center", pointerEvents: "none", opacity: 0, visibility: "hidden" }}>
+              <div key={i} data-depth={z} data-card="" style={{ position: "absolute", left: "0", top: "0", width: "min(1400px,130vw)", transform: `translate(-50%,-50%) translateZ(${z}px)`, display: "flex", flexDirection: "column", alignItems: "center", gap: "clamp(14px,2.1vw,30px)", textAlign: "center", pointerEvents: "none", opacity: 0, visibility: "hidden" }}>
                 <span className="v1h-eye" style={{ fontFamily: MONO, fontSize: "18px", letterSpacing: ".2em", color: "#c2a274" }}>{String(i + 1).padStart(2, '0')} / {total}</span>
-                <Tag style={headStyle(m.head)}>
+                <Tag className={headClass(m.head)} style={headStyle(m.head)}>
                   {m.head.map((line, j) => <span key={j} style={{ display: "block" }}>{line}</span>)}
                 </Tag>
-                <p className="v1h-sub" style={{ margin: "6px 0 0", maxWidth: "900px", fontSize: "clamp(22px,2.1vw,32px)", lineHeight: "1.35", fontWeight: "400", fontStretch: "108%", letterSpacing: "-.01em", color: heroMuted, willChange: "opacity,transform" }}>{m.sub}</p>
+                <p className="v1h-sub v1h-subt" style={{ margin: "6px 0 0", maxWidth: "900px", fontSize: "clamp(22px,2.1vw,32px)", lineHeight: "1.35", fontWeight: "400", fontStretch: "108%", letterSpacing: "-.01em", color: heroMuted, willChange: "opacity,transform" }}>{m.sub}</p>
                 {/* Scene 06: "Show a short preview of the four-stage process." Titles only — the opening
                     rules forbid long paragraphs here. STAGES is the OEM page's own list, so the four
                     names cannot drift from the four-stage curve. */}
@@ -269,7 +348,7 @@ export default function Hero() {
                 {m.cta && (
                   <div className="v1h-sub" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "14px", marginTop: "10px", pointerEvents: "auto" }}>
                     {m.cta.map(([label, href], k) => (
-                      <a key={label} href={href} style={k === 0
+                      <a key={label} href={href} className="v1h-cta" style={k === 0
                         ? { display: "inline-flex", alignItems: "center", gap: "12px", borderRadius: "999px", background: heroInk, color: heroBg, padding: "15px 30px", fontSize: "15px", fontWeight: "500" }
                         : { display: "inline-flex", alignItems: "center", borderRadius: "999px", border: `1px solid ${heroLine}`, color: heroInk, padding: "15px 30px", fontSize: "15px", fontWeight: "500" }}>{label}</a>
                     ))}
@@ -287,8 +366,10 @@ export default function Hero() {
 
         <div style={{ position: "absolute", inset: "0", pointerEvents: "none", background: `radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 45%,${vignette} 100%)` }}></div>
 
-        <div style={{ position: "absolute", left: "0", right: "0", bottom: "0", padding: "0 clamp(20px,4vw,56px) 30px", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "24px", flexWrap: "wrap", pointerEvents: "none" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: "10px", minWidth: "220px" }}>
+        {/* On a phone this block wrapped to three rows and ate the space under the message card. The
+            values below are unchanged at laptop width and tighten as the screen narrows. */}
+        <div style={{ position: "absolute", left: "0", right: "0", bottom: "0", padding: "0 clamp(20px,4vw,56px) clamp(14px,2.1vw,30px)", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "clamp(10px,1.7vw,24px)", flexWrap: "wrap", pointerEvents: "none" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(6px,.7vw,10px)", minWidth: "clamp(150px,15vw,220px)" }}>
             <span style={{ fontFamily: MONO, fontSize: "11px", letterSpacing: ".12em", textTransform: "uppercase", color: heroMuted }}>{String(chapter + 1).padStart(2, '0')} / {total} · <span ref={depthRef}>00.0 m</span></span>
             <span style={{ fontSize: "16px", fontWeight: "500", fontStretch: "110%" }}>{SEQUENCE[chapter].label}</span>
             {/* The client's opening rules ask for Explore Materials / Skip Intro here. The user took them
@@ -300,7 +381,7 @@ export default function Hero() {
           {/* No light/dark toggle: it came from the design port, nobody asked for it, and the brief says
               keep the dark opening. Just the progress hairline. */}
           <div style={{ display: "flex", alignItems: "center", gap: "20px", pointerEvents: "auto" }}>
-            <div style={{ width: "150px", height: "1px", background: heroLine }}><div ref={barRef} style={{ height: "1px", width: "0", background: heroInk }}></div></div>
+            <div style={{ width: "clamp(84px,10.4vw,150px)", height: "1px", background: heroLine }}><div ref={barRef} style={{ height: "1px", width: "0", background: heroInk }}></div></div>
           </div>
         </div>
       </div>

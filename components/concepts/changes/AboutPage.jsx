@@ -127,7 +127,7 @@ export default function AboutPage() {
             <Reveal as="p" className="mt-7 max-w-[46ch] text-[clamp(19px,1.9vw,27px)] leading-[1.4] font-normal [font-stretch:106%] tracking-[-.015em] [text-wrap:pretty]">
               {ABOUT.paragraphs[2]}
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-[clamp(28px,3.2vw,46px)] max-w-[50ch] border-t border-bone/15 pt-7 text-[17px] leading-[1.65] text-mist [text-wrap:pretty]">
+            <Reveal as="p" delay={0.08} className="mt-[clamp(28px,3.2vw,46px)] max-w-[50ch] border-t border-bone/15 pt-7 m-body text-[17px] leading-[1.65] text-mist [text-wrap:pretty]">
               {ABOUT.paragraphs[3]}
             </Reveal>
           </div>

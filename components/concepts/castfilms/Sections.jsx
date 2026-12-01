@@ -113,7 +113,7 @@ export function Technical() {
       <div className="mx-auto mb-12 flex max-w-[1360px] flex-wrap items-end justify-between gap-x-12 gap-y-6 px-[clamp(20px,4vw,56px)]">
         <div className="flex max-w-[820px] flex-col gap-5">
           <span className="font-mono text-[11px] uppercase tracking-[.14em] text-stone">Technical detail</span>
-          <Lines lines={["Specification,", "by grade."]} className="text-[clamp(26px,6vw,96px)] leading-[.92] font-medium [font-stretch:120%] tracking-[-.035em]" />
+          <Lines lines={["Specification,", "by grade."]} className="m-display text-[clamp(26px,6vw,96px)] leading-[.92] font-medium [font-stretch:120%] tracking-[-.035em]" />
         </div>
         <Reveal as="p" className="max-w-[400px] text-[15px] leading-[1.6] text-ash [text-wrap:pretty]">{SPEC.intro}</Reveal>
       </div>
@@ -127,8 +127,8 @@ export function Technical() {
           {SPEC.rows.map(([property, value, method], i) => (
             <Reveal key={property} delay={i * 0.06}
               className={`group flex flex-wrap items-baseline gap-x-8 gap-y-2 border-t border-bone/15 py-5 ${i === SPEC.rows.length - 1 ? "border-b" : ""}`}>
-              <span className="min-w-[min(100%,260px)] flex-[1.2] text-[clamp(22px,2vw,28px)] font-medium [font-stretch:115%] transition-transform duration-500 ease-cine group-hover:translate-x-3">{property}</span>
-              <span className="flex-[0_0_auto] min-w-[160px] text-[clamp(22px,2vw,28px)] font-light [font-stretch:118%] text-bone">{value}</span>
+              <span className="min-w-[min(100%,260px)] flex-[1.2] m-row text-[clamp(22px,2vw,28px)] font-medium [font-stretch:115%] transition-transform duration-500 ease-cine group-hover:translate-x-3">{property}</span>
+              <span className="flex-[0_0_auto] min-w-[160px] m-row text-[clamp(22px,2vw,28px)] font-light [font-stretch:118%] text-bone">{value}</span>
               <span className="max-w-[380px] flex-[1] text-[15px] leading-[1.55] text-ash">{method}</span>
             </Reveal>
           ))}
