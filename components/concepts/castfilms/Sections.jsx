@@ -85,6 +85,7 @@ export function Applications() {
       id="applications"
       eyebrow="Applications"
       lines={["Where these", "films end up."]}
+      ledeLead={null}
       lede={APPLICATIONS_NOTE}
       shots={APPLICATIONS.map((a) => [a.name, { img: a.img }])}
       facts={APPLICATIONS.map((a) => [a.name, a.films])}

@@ -25,8 +25,9 @@ const FACTS = [
 export default function Manufacturing({
   id = "manufacturing",
   eyebrow = "Manufacturing",
-  lines = ["Three decades of making,", "in partnership."],
-  lede = "Production is delivered through our long-standing Korean manufacturing partner, with over 30 years of manufacturing expertise — established processes, at scale and to specification.",
+  lines = ["Three decades of making"],
+  ledeLead = "Korean manufacturing. Your brand.",
+  lede = "Our Korean manufacturing programme produces decorative films, furniture foils and specialist surface materials to your requirements. Custom colours, textures and finishes. Top-layer film for your coating process, or finished self-adhesive film with your branding and packaging.",
   shots = SHOTS,
   facts = FACTS,
   hud = "Partner facility · Republic of Korea",
@@ -57,7 +58,10 @@ export default function Manufacturing({
           <span className="font-mono text-[11px] uppercase tracking-[.14em] text-stone">{eyebrow}</span>
           <Lines lines={lines} className="m-display text-[clamp(44px,6vw,96px)] leading-[.92] font-medium [font-stretch:120%] tracking-[-.035em]" />
         </div>
-        <Reveal as="p" className="max-w-[400px] text-[15px] leading-[1.6] text-ash [text-wrap:pretty]">{lede}</Reveal>
+        <Reveal className="flex max-w-[400px] flex-col gap-3">
+          {ledeLead && <strong className="text-[15px] font-medium leading-[1.6] text-bone [font-stretch:112%]">{ledeLead}</strong>}
+          <p className="text-[15px] leading-[1.6] text-ash [text-wrap:pretty]">{lede}</p>
+        </Reveal>
       </div>
 
       <div className="relative aspect-[2.2/1] min-h-[420px] w-full overflow-hidden bg-black">
