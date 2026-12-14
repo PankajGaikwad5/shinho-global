@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import ConceptShell from "@/components/concepts/shared/ConceptShell";
 import SiteNav from "@/components/concepts/shared/SiteNav";
 import SiteEnquiryForm from "@/components/concepts/shared/SiteEnquiryForm";
@@ -7,6 +9,7 @@ import { Lines, Reveal } from "@/components/concepts/shared/Reveal";
 import { FAMILIES } from "@/lib/brief";
 import { categoryFrom } from "@/lib/products";
 import { VIDEO } from "@/lib/media";
+import { LEGAL_LINKS } from "@/lib/legal";
 
 export const metadata = {
   title: "Request Samples — SHINHO GLOBAL",
@@ -93,8 +96,11 @@ export default async function RequestSamples({ searchParams }) {
 
             <footer className="mt-[clamp(100px,12vw,180px)] flex flex-wrap items-end justify-between gap-x-16 gap-y-8 border-t border-bone/15 pt-9">
               <Logo tone="light" height={40} />
-              <span className="font-mono text-[10px] uppercase tracking-[.08em] text-dusk">
-                © 2026 SHINHO GLOBAL · Manufacturing carried out at partner facilities in the Republic of Korea
+              <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-fog">
+                {LEGAL_LINKS.map(([name, href]) => <Link key={name} href={href}>{name}</Link>)}
+              </div>
+              <span className="basis-full font-mono text-[10px] uppercase tracking-[.08em] text-dusk">
+                © 2026 SHINHO GLOBAL · Korean OEM manufacturing for your brand
               </span>
             </footer>
           </div>

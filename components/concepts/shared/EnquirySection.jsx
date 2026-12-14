@@ -4,6 +4,7 @@ import Logo from "./Logo";
 import { Lines, Reveal } from "./Reveal";
 import { VIDEO } from "@/lib/media";
 import { EMAIL, FAMILIES } from "@/lib/brief";
+import { LEGAL_LINKS } from "@/lib/legal";
 
 const NEXT = [
   ["01", "Review", "We look at your application, volumes and the markets you sell into."],
@@ -81,8 +82,11 @@ export default function EnquirySection({ video, logo, form, links = FAMILIES.map
             <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-fog">
               {links.map(([name, href]) => <a key={name} href={href}>{name}</a>)}
               <a href="#contact">Contact</a>
+              {/* The legal pages are reached from the footer, not from the client's five-item menu.
+                  Only on the real pages — the frozen concept footers stay as they were shown. */}
+              {form && LEGAL_LINKS.map(([name, href]) => <a key={name} href={href}>{name}</a>)}
             </div>
-            <span className="basis-full font-mono text-[10px] uppercase tracking-[.08em] text-dusk">© 2026 SHINHO GLOBAL · Manufacturing carried out at partner facilities in the Republic of Korea</span>
+            <span className="basis-full font-mono text-[10px] uppercase tracking-[.08em] text-dusk">© 2026 SHINHO GLOBAL · Korean OEM manufacturing for your brand</span>
           </footer>
         </div>
       </div>

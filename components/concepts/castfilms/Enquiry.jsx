@@ -85,7 +85,7 @@ export default function Enquiry({ category = null }) {
             {GROUPS.slice(0, 3).map((g) => <a key={g.id} href={`#${g.id}`}>{g.name}</a>)}
             <a href="#samples">Samples</a>
           </div>
-          <span className="basis-full font-mono text-[10px] uppercase tracking-[.08em] text-dusk">© 2026 SHINHO GLOBAL · Manufacturing carried out at partner facilities in the Republic of Korea</span>
+          <span className="basis-full font-mono text-[10px] uppercase tracking-[.08em] text-dusk">© 2026 SHINHO GLOBAL · Korean OEM manufacturing for your brand</span>
         </footer>
       </div>
     </section>

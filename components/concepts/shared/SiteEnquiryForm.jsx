@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { autoresponderOn, sendEnquiry } from "@/lib/web3forms";
+import { LEGAL_UPDATED } from "@/lib/legal";
 
 // The enquiry form for the real site. One form, used by every page and by /request-samples.
 //
@@ -62,6 +64,7 @@ export default function SiteEnquiryForm({
 }) {
   const pathname = usePathname();
   const [picked, setPicked] = useState([]);
+  const [agreed, setAgreed] = useState(false);
   const [state, setState] = useState("idle");   // idle | sending | sent | error
   const [error, setError] = useState("");
   const [sent, setSent] = useState({ email: "", attached: true });
@@ -96,6 +99,8 @@ export default function SiteEnquiryForm({
           codes: f.get("codes"),
           [interestLabel]: picked,
           page: pathname,
+          // A record of the tick, in the notification itself.
+          consent: `Agreed to the Terms & Conditions and Privacy Policy (version of ${LEGAL_UPDATED})`,
         },
       });
       setSent({ email, attached: out.attached || !file });
@@ -181,6 +186,23 @@ export default function SiteEnquiryForm({
         <input type="file" name="spec"
           className="w-full border-0 bg-transparent p-0 text-[13px] [font-family:inherit] text-ash outline-none file:mr-4 file:border-0 file:bg-bone/10 file:px-4 file:py-2 file:text-[11px] file:[font-family:inherit] file:tracking-[.14em] file:text-bone file:uppercase" />
       </Row>
+
+      {/* Consent. A required tick, not fine print: the enquiry carries a `consent` field so the
+          notification records that it was given, with the version date from lib/legal.js. Native
+          checkbox — Preflight is off site-wide, so it draws itself; accent-color is the only styling,
+          and it is the brass the rest of the form uses. */}
+      <div className="flex items-start gap-3.5 border-t border-bone/15 py-5">
+        <input required type="checkbox" name="consent" id="enq-consent" checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+          className="mt-[3px] h-[15px] w-[15px] shrink-0 cursor-pointer"
+          style={{ accentColor: "var(--color-brass)" }} />
+        <label htmlFor="enq-consent" className="max-w-[56ch] cursor-pointer text-[13px] leading-[1.6] text-ash">
+          I have read the{" "}
+          <Link href="/privacy-policy" className="text-mist underline decoration-bone/30 underline-offset-[3px] transition-colors duration-300 hover:text-brass hover:decoration-brass">Privacy Policy</Link>
+          {" "}and agree to the{" "}
+          <Link href="/terms" className="text-mist underline decoration-bone/30 underline-offset-[3px] transition-colors duration-300 hover:text-brass hover:decoration-brass">Terms &amp; Conditions</Link>.
+        </label>
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t border-bone/15 pt-8">
         <span className="max-w-[34ch] text-[13px] leading-[1.6] text-ash" role={state === "error" ? "alert" : undefined}>
